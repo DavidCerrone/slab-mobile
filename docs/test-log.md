@@ -6,7 +6,7 @@ Copy timings from Slab Night > Event log, which can be shared as text.
 | # | Check | Result | Date and notes |
 | --- | --- | --- | --- |
 | 1a | `make build` succeeds | Pass | 2026-12-22, Xcode 27.3, simulator build |
-| 1b | Signed build from Xcode under Dave's team | Not run | |
+| 1b | Signed build under Dave's team | Pass | 2026-12-22, from the command line, installed and launched on an iPhone 15 Pro Max |
 | 2 | Write a blank tag; tap starts blocking, tap again stops it | Not run | Start and stop logic passes in unit tests |
 | 2b | App closed: hold the phone to a puck, tap the notification, blocking toggles | Not run | Needs the association file live |
 | 2c | Opening the puck link in Safari changes nothing | Not run | |

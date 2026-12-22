@@ -88,6 +88,9 @@ struct NightDeviceView: View {
   @State private var measuredPower = -59
   @State private var interval = 200
 
+  /// The standard firmware stops at +3 dBm. Builds that use the front end go higher.
+  private var maximumTXPower: Int { max(3, Int(client.settings.txPower)) }
+
   var body: some View {
     List {
       switch client.phase {
@@ -124,11 +127,11 @@ struct NightDeviceView: View {
       }
     }
     Section {
-      Stepper("TX power: \(txPower) dBm", value: $txPower, in: -40...20)
+      Stepper("TX power: \(txPower) dBm", value: $txPower, in: -40...maximumTXPower)
       Stepper(
         "Interval: \(interval) ms", value: $interval, in: SlabContract.advertisingIntervalRange,
         step: 50)
-      Stepper("Signal at 1 m: \(measuredPower) dBm", value: $measuredPower, in: -100...0)
+      Stepper("Signal at 1 m: \(measuredPower) dBm", value: $measuredPower, in: -127...0)
       Button("Save to Device") {
         client.save(
           txPower: Int8(txPower), measuredPower: Int8(measuredPower),
