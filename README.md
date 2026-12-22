@@ -38,7 +38,8 @@ need Apple's Family Controls Distribution entitlement.
 
 **Slab Tap:** create a profile on Home, then open Slab Tap > Set Up a Puck and hold the phone to a blank
 NTAG213, 215 or 216. To start or stop, hold the unlocked phone to the puck and tap the notification. You
-can also open Slab and press **Tap Puck**.
+can also open Slab and press **Tap Puck**. **Pair a Tag That Has an ID** adds a tag without writing to it: the
+one inside a Slab Night, or a puck set up on another iPhone.
 
 **Slab Night:** open Slab Night and work down the Setup list. Allow Screen Time and Always location, hold
 the device's button for 3 seconds and pair it, calibrate from the bed and the doorway, then choose what

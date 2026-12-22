@@ -9,6 +9,7 @@ Copy timings from Slab Night > Event log, which can be shared as text.
 | 1b | Signed build under Dave's team | Pass | 2026-12-22, from the command line, installed and launched on an iPhone 15 Pro Max |
 | 2 | Write a blank tag; tap starts blocking, tap again stops it | Not run | Start and stop logic passes in unit tests |
 | 2b | App closed: hold the phone to a puck, tap the notification, blocking toggles | Not run | Needs the association file live |
+| 2d | The Slab Night's own NFC tag pairs without writing, then starts and stops a profile | Not run | Needs firmware that sends the https link, and the NFC antenna fitted |
 | 2c | Opening the puck link in Safari changes nothing | Not run | |
 | 3 | Same ID on a new tag still works; unknown tag is ignored | Not run | Unknown ID passes in unit tests |
 | 4 | Device pairs, minor is saved, settings stick after Apply | Not run | Needs firmware |

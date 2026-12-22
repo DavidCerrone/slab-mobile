@@ -92,6 +92,7 @@ private struct SlabPuckEditor: View {
   let puck: SlabPuck?
   let profiles: [BlockedProfiles]
 
+  @StateObject private var scanner = SlabTapScanner()
   @State private var name: String
   @State private var profileId: UUID?
   @State private var newID = SlabTapID.random()
@@ -130,6 +131,19 @@ private struct SlabPuckEditor: View {
               : "Makes a replacement puck with the same ID, \(puck?.id.value ?? "").")
         }
 
+        if puck == nil {
+          Section {
+            Button("Pair a Tag That Has an ID") {
+              scanner.readID { save(id: $0) }
+            }
+            .disabled(profileId == nil)
+          } footer: {
+            Text(
+              "Use this for the tag inside a Slab Night, or a puck set up on another iPhone. Nothing is written."
+            )
+          }
+        }
+
         if puck != nil {
           Section {
             Button("Remove Puck", role: .destructive) { isConfirmingDelete = true }
@@ -156,6 +170,7 @@ private struct SlabPuckEditor: View {
       } message: {
         Text(errorMessage ?? "")
       }
+      .onReceive(scanner.$message.compactMap { $0 }) { errorMessage = $0 }
       .confirmationDialog("Remove this puck?", isPresented: $isConfirmingDelete) {
         Button("Remove Puck", role: .destructive) {
           if let puck { SlabPuckStore.shared.remove(puck) }
