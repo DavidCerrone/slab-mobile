@@ -19,7 +19,13 @@ final class SlabCoreTests: XCTestCase {
   func testTapIDParsing() {
     XCTAssertEqual(SlabTapID(urlString: "slab://tap/9C41E07B")?.value, "9C41E07B")
     XCTAssertEqual(SlabTapID(urlString: "SLAB://TAP/9c41e07b")?.urlString, "slab://tap/9C41E07B")
+    XCTAssertEqual(
+      SlabTapID(urlString: "https://davidcerrone.com/tap/9C41E07B")?.urlString,
+      "slab://tap/9C41E07B")
     for invalid in [
+      "http://davidcerrone.com/tap/9C41E07B", "https://example.com/tap/9C41E07B",
+      "https://davidcerrone.com.example.com/tap/9C41E07B", "https://davidcerrone.com/9C41E07B",
+      "https://davidcerrone.com/tap/9C41E07B?a=1", "https://davidcerrone.com/notes/9C41E07B",
       "slab://tap/9C41E07", "slab://tap/9C41E07B0", "slab://tap/9C41E07G", "slab://tap/",
       "slab://tap/9C41E07B/x", "slab://tap/9C41E07B?a=1", "slab://app/9C41E07B",
       "https://tap/9C41E07B", "",
@@ -32,6 +38,7 @@ final class SlabCoreTests: XCTestCase {
     for _ in 0..<200 {
       let id = SlabTapID.random()
       XCTAssertEqual(SlabTapID(urlString: id.urlString), id)
+      XCTAssertEqual(SlabTapID(urlString: id.tagURLString), id)
     }
   }
 

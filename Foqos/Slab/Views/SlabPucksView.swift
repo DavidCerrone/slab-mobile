@@ -74,7 +74,8 @@ struct SlabPucksView: View {
   private var footer: String {
     if strategyManager.isBlocking { return "Pucks can't be changed while blocking is on." }
     if profiles.isEmpty { return "Create a profile on Home first, then link a puck to it." }
-    return "Tapping a puck starts its profile. Tapping the same puck again stops it."
+    return
+      "Hold your unlocked iPhone to a puck, then tap the Slab notification to start its profile. Do the same again to stop it."
   }
 
   private func profileName(for puck: SlabPuck) -> String {
@@ -170,7 +171,7 @@ private struct SlabPuckEditor: View {
   private func write() {
     let id = puck?.id ?? newID
     nfcWriter.writeURL(
-      id.urlString,
+      id.tagURLString,
       prompt: "Hold the top of your iPhone on the tag until it's written.",
       onSuccess: { save(id: id) },
       onFailure: { errorMessage = $0 }

@@ -70,11 +70,15 @@ struct foqosApp: App {
         }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) {
           userActivity in
+          if let id = SlabTapID(scannedIn: userActivity) {
+            startegyManager.errorMessage = startegyManager.togglePuck(
+              id, context: container.mainContext)
+            return
+          }
           guard let url = userActivity.webpageURL else {
             return
           }
           handleUniversalLink(url)
-
         }
         .environmentObject(requestAuthorizer)
         .environmentObject(alertsManager)
@@ -88,6 +92,11 @@ struct foqosApp: App {
   }
 
   private func handleUniversalLink(_ url: URL) {
+    if SlabTapID(url: url) != nil {
+      // The same link typed or tapped somewhere else. Only a real puck may start or stop a block.
+      NightZoneMonitor.shared.log("Puck link ignored", detail: "It didn't come from a tag")
+      return
+    }
     navigationManager.handleLink(url)
   }
 

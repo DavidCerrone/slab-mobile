@@ -37,7 +37,8 @@ need Apple's Family Controls Distribution entitlement.
 ## Set up
 
 **Slab Tap:** create a profile on Home, then open Slab Tap > Set Up a Puck and hold the phone to a blank
-NTAG213, 215 or 216. To start or stop, open Slab and press **Tap Puck**.
+NTAG213, 215 or 216. To start or stop, hold the unlocked phone to the puck and tap the notification. You
+can also open Slab and press **Tap Puck**.
 
 **Slab Night:** open Slab Night and work down the Setup list. Allow Screen Time and Always location, hold
 the device's button for 3 seconds and pair it, calibrate from the bed and the doorway, then choose what
@@ -75,11 +76,17 @@ to match it.
 - Night uses its own `ManagedSettingsStore`, so ending a Slab Tap session can't lift a Night block.
 - An emergency unblock keeps Night off until the next night.
 
+### Puck links
+
+Pucks hold `https://davidcerrone.com/tap/<id>`. iOS offers to open Slab from that link because
+davidcerrone.com serves `/.well-known/apple-app-site-association`, naming this app as
+`<Team ID>.com.davidcerrone.slab`. If the team or bundle ID changes, that file has to change too. The app
+only acts on links that iOS read from a physical tag. Older `slab://tap/<id>` tags work with **Tap Puck**.
+
 ### Known limits
 
-- **Tapping a puck needs the app open.** iOS doesn't open apps from tags with a custom scheme like
-  `slab://`. Tapping from the Home or Lock Screen would need an `https` link on a domain you own,
-  which means changing the tag contract.
+- **iOS always asks before opening an app from a tag.** The phone has to be unlocked, and you tap the
+  notification. No app can skip that step.
 - **Unplugging the beacon ends the block.** To iOS, a device that is off looks the same as leaving the
   room. Turning Bluetooth off is detected and keeps the block on.
 - One Slab Night device can be paired at a time.

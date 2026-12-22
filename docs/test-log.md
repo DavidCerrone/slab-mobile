@@ -8,6 +8,8 @@ Copy timings from Slab Night > Event log, which can be shared as text.
 | 1a | `make build` succeeds | Pass | 2026-12-22, Xcode 27.3, simulator build |
 | 1b | Signed build from Xcode under Dave's team | Not run | |
 | 2 | Write a blank tag; tap starts blocking, tap again stops it | Not run | Start and stop logic passes in unit tests |
+| 2b | App closed: hold the phone to a puck, tap the notification, blocking toggles | Not run | Needs the association file live |
+| 2c | Opening the puck link in Safari changes nothing | Not run | |
 | 3 | Same ID on a new tag still works; unknown tag is ignored | Not run | Unknown ID passes in unit tests |
 | 4 | Device pairs, minor is saved, settings stick after Apply | Not run | Needs firmware |
 | 5 | Calibration saves cutoffs; recalibrating replaces them | Not run | |

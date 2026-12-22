@@ -108,6 +108,12 @@ final class SlabIntegrationTests: ModelRegressionTestCase {
     XCTAssertNil(manager.activeSession)
   }
 
+  func testPuckLinkOpenedWithoutATagIsNotAScan() {
+    let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+    activity.webpageURL = URL(string: "https://davidcerrone.com/tap/9C41E07B")
+    XCTAssertNil(SlabTapID(scannedIn: activity))
+  }
+
   func testUnknownPuckIsIgnored() throws {
     let (id, _) = try pairPuck()
     let unknown = try XCTUnwrap(SlabTapID("00000000"))
