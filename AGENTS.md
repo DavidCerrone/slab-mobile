@@ -1,4 +1,9 @@
-# Foqos Developer Guidelines
+# Slab Developer Guidelines
+
+Slab is a fork of Foqos. New code goes in `Foqos/Slab/`; keep upstream folder, target and type names so
+upstream changes still merge. `Foqos/Slab/Core/SlabContract.swift` must match the slab-fw repo's
+`docs/spec.md`. Files shared with extensions are listed by hand in the Xcode project's membership
+exceptions.
 
 This file provides guidelines for agentic coding assistants working on the Foqos iOS app codebase.
 
@@ -16,7 +21,7 @@ make clean
 ```
 
 ### Running Tests
-This project currently does not have unit tests.
+Run `make test`. Hardware checks are in `docs/test-log.md`.
 
 ### Code Formatting
 The project uses swift-format to maintain consistent code style. Run format commands before committing:

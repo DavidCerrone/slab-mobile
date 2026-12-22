@@ -28,7 +28,7 @@ struct BlockedProfileDataExportView: View {
 
   private var defaultFilename: String {
     let timestamp = Int(Date().timeIntervalSince1970)
-    return "foqos_\(content.rawValue)_\(timestamp)"
+    return "slab_\(content.rawValue)_\(timestamp)"
   }
 
   var body: some View {

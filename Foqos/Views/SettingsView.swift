@@ -2,11 +2,6 @@ import FamilyControls
 import SwiftData
 import SwiftUI
 
-let AMZN_STORE_LINK = "https://amzn.to/4fbMuTM"
-let TEMU_STORE_LINK =
-  "https://www.temu.com/ca/nfc-sticker-with--blank-chip-operating-at-13-56mhz-is-a-rewritable-label-with-504--of-memory-compatible-with-nfc-enabled-smartphones-g-601102251435878.html"
-let ALIEXPRESS_STORE_LINK = "https://www.aliexpress.com/item/1005010075431327.html"
-
 struct SettingsView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.modelContext) private var context
@@ -57,33 +52,8 @@ struct SettingsView: View {
           }
         }
 
-        AppIconPicker()
-
         Section("Help & Troubleshooting") {
-          Link(destination: URL(string: "https://www.foqos.app/support.html")!) {
-            HStack {
-              VStack(alignment: .leading, spacing: 2) {
-                Text("Help Center")
-                  .foregroundColor(.primary)
-                Text("Setup guides and common questions")
-                  .font(.caption)
-                  .foregroundColor(.secondary)
-              }
-              Spacer()
-              Image(systemName: "arrow.up.right.square")
-                .foregroundColor(.secondary)
-            }
-          }
-
-          Link(destination: URL(string: "https://www.foqos.app/blocking-native-apps.html")!) {
-            HStack {
-              Text("Block Safari & Settings")
-                .foregroundColor(.primary)
-              Spacer()
-              Image(systemName: "arrow.up.right.square")
-                .foregroundColor(.secondary)
-            }
-          }
+          NavigationLink("Night Event Log") { NightLogView() }
 
           HStack {
             Text("Debug Mode")
@@ -133,46 +103,8 @@ struct SettingsView: View {
             }
           }
 
-          HStack {
-            Text("Made in")
-              .foregroundStyle(.primary)
-            Spacer()
-            Text("Calgary AB 🇨🇦")
-              .foregroundStyle(.secondary)
-          }
+          NavigationLink("About Slab") { AboutView() }
         }
-
-        Section("Buy NFC Tags") {
-          Link(destination: URL(string: AMZN_STORE_LINK)!) {
-            HStack {
-              Text("Amazon")
-                .foregroundColor(.primary)
-              Spacer()
-              Image(systemName: "arrow.up.right.square")
-                .foregroundColor(.secondary)
-            }
-          }
-          Link(destination: URL(string: TEMU_STORE_LINK)!) {
-            HStack {
-              Text("Temu")
-                .foregroundColor(.primary)
-              Spacer()
-              Image(systemName: "arrow.up.right.square")
-                .foregroundColor(.secondary)
-            }
-          }
-
-          Link(destination: URL(string: ALIEXPRESS_STORE_LINK)!) {
-            HStack {
-              Text("AliExpress")
-                .foregroundColor(.primary)
-              Spacer()
-              Image(systemName: "arrow.up.right.square")
-                .foregroundColor(.secondary)
-            }
-          }
-        }
-
       }
       .navigationTitle("Settings")
       .toolbar {
@@ -190,7 +122,7 @@ struct SettingsView: View {
         }
       } message: {
         Text(
-          "Clear stuck restrictions on this iPhone and your synced Mac. Your profiles and history will be kept."
+          "Clear stuck restrictions on this iPhone. Your profiles and history will be kept."
         )
       }
       .sheet(isPresented: $showDebugView) {

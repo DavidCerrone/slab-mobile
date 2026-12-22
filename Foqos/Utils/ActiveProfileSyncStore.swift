@@ -3,12 +3,16 @@ import OSLog
 
 enum ActiveProfileSyncStore {
   private static let log = Logger(
-    subsystem: "dev.ambitionsoftware.foqos", category: "ActiveProfileSync")
+    subsystem: "com.davidcerrone.slab", category: "ActiveProfileSync")
+
+  /// Slab keeps everything on the phone, so it has no iCloud entitlement and never publishes.
+  private static let isEnabled = false
 
   static func publish(
     session: SharedData.SessionSnapshot?,
     profile: SharedData.ProfileSnapshot?
   ) {
+    guard isEnabled else { return }
     let record: ActiveProfileSyncRecord
 
     if let session, session.endTime == nil,

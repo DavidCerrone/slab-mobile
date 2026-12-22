@@ -28,6 +28,13 @@ class NFCBlockingStrategy: BlockingStrategy {
     forceStart: Bool?
   ) -> (any View)? {
     nfcScanner.onTagScanned = { tag in
+      // Once a mode has its own pucks, other tags can't start it.
+      let pucks = SlabPuckStore.shared.pucks(for: profile.id)
+      if !pucks.isEmpty, !pucks.contains(where: { $0.id.urlString == tag.url }) {
+        self.onErrorMessage?("That tag isn't a puck for \(profile.name).")
+        return
+      }
+
       self.appBlocker.activateRestrictions(for: BlockedProfiles.getSnapshot(for: profile))
 
       let tag = tag.url ?? tag.id

@@ -12,6 +12,7 @@ import WidgetKit
 struct FoqosWidgetBundle: WidgetBundle {
   var body: some Widget {
     ProfileControlWidget()
+    SlabNightWidget()
     FoqosWidgetLiveActivity()
     ProfileSessionControl()
     BreakSessionControl()

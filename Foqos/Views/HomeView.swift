@@ -9,9 +9,9 @@ struct HomeView: View {
   @EnvironmentObject private var strategyManager: StrategyManager
   @EnvironmentObject private var alertsManager: AlertsManager
   @EnvironmentObject private var navigationManager: NavigationManager
-  @EnvironmentObject private var ratingManager: RatingManager
 
   @ObservedObject private var quickActionManager = QuickActionManager.shared
+  @ObservedObject private var nightMonitor = NightZoneMonitor.shared
 
   @Query(sort: [
     SortDescriptor(\BlockedProfiles.order, order: .forward),
@@ -49,7 +49,6 @@ struct HomeView: View {
       profiles: profiles,
       sessions: recentCompletedSessions,
       alerts: alertsManager.alerts,
-      onSupportTapped: { presentation.showDonationView = true },
       onSettingsTapped: { presentation.showSettingsView = true },
       onAlertTapped: presentAlert,
       onGuidedCreationTapped: { presentation.showGuidedProfileCreationView = true },
@@ -95,6 +94,9 @@ struct HomeView: View {
       }
       refreshAlerts()
     }
+    .onChange(of: nightMonitor.warnings) { _, _ in
+      refreshAlerts()
+    }
     .onChange(of: profiles) { oldValue, newValue in
       if !newValue.isEmpty {
         loadApp()
@@ -112,8 +114,10 @@ struct HomeView: View {
       if newPhase == .active {
         requestAuthorizer.refreshAuthorizationStatus()
         loadApp()
+        nightMonitor.didBecomeActive()
         refreshAlerts()
       } else if newPhase == .background {
+        nightMonitor.didEnterBackground()
         unloadApp()
       }
     }
@@ -143,8 +147,6 @@ struct HomeView: View {
   private func strategyButtonPress(_ profile: BlockedProfiles) {
     strategyManager
       .toggleBlocking(context: context, activeProfile: profile)
-
-    ratingManager.incrementLaunchCount()
   }
 
   private func startProfile(_ profile: BlockedProfiles) {
@@ -235,11 +237,9 @@ struct HomeView: View {
 #Preview {
   HomeView()
     .environmentObject(RequestAuthorizer())
-    .environmentObject(TipManager())
     .environmentObject(AlertsManager())
     .environmentObject(NavigationManager())
     .environmentObject(StrategyManager())
-    .environmentObject(RatingManager())
     .environmentObject(ThemeManager())
     .defaultAppStorage(UserDefaults(suiteName: "preview")!)
     .onAppear {

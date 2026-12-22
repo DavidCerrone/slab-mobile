@@ -2,7 +2,7 @@ import DeviceActivity
 import Foundation
 import OSLog
 
-private let log: Logger = Logger(subsystem: "com.foqos.monitor", category: ScheduleTimerActivity.id)
+private let log: Logger = Logger(subsystem: "com.davidcerrone.slab.monitor", category: ScheduleTimerActivity.id)
 
 class ScheduleTimerActivity: TimerActivity {
   static var id: String = "ScheduleTimerActivity"

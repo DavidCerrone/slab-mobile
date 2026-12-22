@@ -1,4 +1,4 @@
-.PHONY: app-release build clean lint lint-fix mac-build mac-clean mac-dev mac-install mac-logs mac-release mac-reset mac-test test test-all check help
+.PHONY: app-release build device clean lint lint-fix mac-build mac-clean mac-dev mac-install mac-logs mac-release mac-reset mac-test test test-all check help
 
 # Default target
 .DEFAULT_GOAL := help
@@ -18,7 +18,7 @@ MAC_DERIVED_DATA ?= $(TMPDIR)foqos-mac-derived-data
 MAC_APP := $(MAC_DERIVED_DATA)/Build/Products/$(MAC_CONFIGURATION)/Foqos for Mac.app
 MAC_INSTALL_PATH ?= /Applications/Foqos for Mac.app
 MAC_LEGACY_INSTALL_PATH := /Applications/Foqos Mac.app
-MAC_BUNDLE_IDENTIFIER := dev.ambitionsoftware.foqos.mac
+MAC_BUNDLE_IDENTIFIER := com.davidcerrone.slab.mac
 BUILD_NUMBER ?= $(shell git rev-list --count HEAD)
 NOTARY_PROFILE ?= foqos-notary
 SPARKLE_KEY_ACCOUNT ?= ambitionsoftware
@@ -32,6 +32,9 @@ help: ## Show this help message
 
 build: ## Build the project
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) -destination '$(DESTINATION)' build
+
+device: ## Build a signed app for a connected or registered iPhone (needs Config/Local.xcconfig)
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) -destination 'generic/platform=iOS' -allowProvisioningUpdates build
 
 app-release: ## Update the iOS version and trigger Xcode Cloud (VERSION=x.y.z)
 	@VERSION='$(VERSION)' ./scripts/release-app.sh
@@ -67,7 +70,7 @@ mac-reset: mac-install ## Remove the local Foqos filter configuration and system
 	fi
 
 mac-logs: ## Stream structured Mac filter observations and verdicts
-	log stream --style compact --level info --predicate 'subsystem == "dev.ambitionsoftware.foqos.mac.filter"'
+	log stream --style compact --level info --predicate 'subsystem == "com.davidcerrone.slab.mac.filter"'
 
 mac-test: ## Run Mac TCP/TLS filter unit tests
 	xcodebuild -project $(PROJECT) -scheme '$(MAC_TEST_SCHEME)' -configuration Debug -destination '$(MAC_DESTINATION)' CODE_SIGNING_ALLOWED=NO test
@@ -85,10 +88,10 @@ clean: ## Clean build artifacts
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) clean
 
 lint: ## Check Swift formatting
-	swift-format lint --recursive .
+	xcrun swift-format lint --recursive .
 
 lint-fix: ## Fix Swift formatting issues
-	swift-format format --recursive --in-place .
+	xcrun swift-format format --recursive --in-place .
 
 test: ## Run unit tests
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) -destination '$(TEST_DESTINATION)' test -only-testing:$(UNIT_TEST_TARGET)

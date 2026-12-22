@@ -11,7 +11,7 @@ final class QuickActionManager: ObservableObject {
 
   static let shared = QuickActionManager()
 
-  static let startProfileActionType = "com.foqos.quickaction.startProfile"
+  static let startProfileActionType = "com.davidcerrone.slab.quickaction.startProfile"
   static let profileIdUserInfoKey = "profileId"
 
   // iOS shows at most four quick actions in total
@@ -49,6 +49,8 @@ final class FoqosAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
+    // iOS may have launched the app just to deliver a beacon region event.
+    NightZoneMonitor.shared.start()
     return true
   }
 

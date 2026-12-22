@@ -4,6 +4,7 @@ struct HomeAlert: Identifiable {
   enum AlertType {
     case screenTimeAccess
     case scheduleOutOfSync(profileId: UUID)
+    case night(NightWarning)
   }
 
   let type: AlertType
@@ -19,6 +20,8 @@ struct HomeAlert: Identifiable {
       return "screen-time-access"
     case .scheduleOutOfSync(let profileId):
       return "schedule-out-of-sync-\(profileId.uuidString)"
+    case .night(let warning):
+      return "night-\(warning.rawValue)"
     }
   }
 }

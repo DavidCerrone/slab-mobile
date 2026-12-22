@@ -29,10 +29,8 @@ struct foqosApp: App {
   @UIApplicationDelegateAdaptor(FoqosAppDelegate.self) private var appDelegate
 
   @StateObject private var requestAuthorizer = RequestAuthorizer()
-  @StateObject private var donationManager = TipManager()
   @StateObject private var navigationManager = NavigationManager()
   @StateObject private var nfcWriter = NFCWriter()
-  @StateObject private var ratingManager = RatingManager()
 
   // Singletons for shared functionality
   @StateObject private var startegyManager = StrategyManager.shared
@@ -79,12 +77,10 @@ struct foqosApp: App {
 
         }
         .environmentObject(requestAuthorizer)
-        .environmentObject(donationManager)
         .environmentObject(alertsManager)
         .environmentObject(startegyManager)
         .environmentObject(navigationManager)
         .environmentObject(nfcWriter)
-        .environmentObject(ratingManager)
         .environmentObject(liveActivityManager)
         .environmentObject(themeManager)
     }

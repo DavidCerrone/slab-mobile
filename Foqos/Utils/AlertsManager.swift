@@ -21,7 +21,7 @@ class AlertsManager: ObservableObject {
           title: "Screen Time access needed",
           message: "Blocking is paused until access is restored.",
           detailMessage:
-            "Foqos needs Screen Time access to block apps and websites. Grant access again to restore blocking.",
+            "Slab needs Screen Time access to block apps and websites. Grant access again to restore blocking.",
           primaryActionTitle: "Allow Screen Time Access",
           iconName: "exclamationmark.shield.fill"
         ))
@@ -37,11 +37,24 @@ class AlertsManager: ObservableObject {
             title: "Schedule needs repair",
             message: "\(profile.name)'s schedule is not running.",
             detailMessage:
-              "\(profile.name)'s schedule is saved, but iOS is no longer monitoring it. This usually can happen when you combine foqos with other blocking apps, it is recommended to turn those apps off.",
+              "\(profile.name)'s schedule is saved, but iOS is no longer monitoring it. This usually can happen when you combine Slab with other blocking apps, it is recommended to turn those apps off.",
             primaryActionTitle: "Fix Schedule",
             iconName: "calendar.badge.exclamationmark"
           )
         }
+    )
+
+    updatedAlerts.append(
+      contentsOf: NightZoneMonitor.shared.warnings.map { warning in
+        HomeAlert(
+          type: .night(warning),
+          title: warning.title,
+          message: warning.message,
+          detailMessage: warning.message,
+          primaryActionTitle: warning == .scheduleMissing ? "Fix Night Hours" : "Open Settings",
+          iconName: "moon.zzz.fill"
+        )
+      }
     )
 
     alerts = updatedAlerts
@@ -58,7 +71,7 @@ class AlertsManager: ObservableObject {
     isBlocking: Bool
   ) -> String? {
     switch alert.type {
-    case .screenTimeAccess:
+    case .screenTimeAccess, .night:
       return nil
     case .scheduleOutOfSync(let profileId):
       if profile(with: profileId, in: profiles) == nil {
@@ -99,6 +112,10 @@ class AlertsManager: ObservableObject {
       guard let profile = profile(with: profileId, in: profiles) else { return }
       DeviceActivityCenterUtil.scheduleTimerActivity(for: profile)
       onScheduleRepaired()
+    case .night(.scheduleMissing):
+      NightZoneMonitor.shared.repairSchedule()
+    case .night:
+      NightZoneMonitor.openSettings()
     }
   }
 

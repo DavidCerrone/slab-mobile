@@ -94,11 +94,6 @@ struct HomePresentations: ViewModifier {
           presentationDetents: strategyManager.customStrategyViewPresentationDetents
         )
       }
-      .sheet(isPresented: $presentation.showDonationView) {
-        SupportView(
-          isAppInstallationBlocked: strategyManager.activeSession?.isAppInstallationBlocked == true
-        )
-      }
       .sheet(isPresented: $presentation.showSettingsView) {
         SettingsView()
       }

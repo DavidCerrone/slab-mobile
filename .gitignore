@@ -64,3 +64,5 @@ fastlane/test_output
 build/
 
 .DS_Store
+# Per-developer signing
+Config/Local.xcconfig

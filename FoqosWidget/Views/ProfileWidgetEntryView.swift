@@ -20,7 +20,7 @@ struct ProfileWidgetEntryView: View {
           if let timer = entry.timer {
             SessionTimerText(timer: timer)
           } else {
-            Text(entry.isSessionActive ? entry.statusLabel : entry.profileName ?? "Foqos")
+            Text(entry.isSessionActive ? entry.statusLabel : entry.profileName ?? "Slab")
           }
         } icon: {
           Image(systemName: statusSymbol)
@@ -29,7 +29,7 @@ struct ProfileWidgetEntryView: View {
         circular
       case .accessoryRectangular:
         VStack(alignment: .leading, spacing: 3) {
-          Text(entry.profileName ?? "Foqos").font(.headline).lineLimit(1)
+          Text(entry.profileName ?? "Slab").font(.headline).lineLimit(1)
           Text("\(WidgetActivitySummary.durationLabel(entry.activity.weeklyDuration)) this week")
             .font(.caption)
           status(compact: false)
@@ -210,7 +210,7 @@ struct ProfileWidgetEntryView: View {
   }
 
   private var profileDetail: String {
-    guard let profile = entry.profileInfo else { return "FOQOS" }
+    guard let profile = entry.profileInfo else { return "SLAB" }
     if profile.enableStrictMode { return "Strict mode" }
     if profile.enableAllowMode { return "Allow mode" }
     return "\(profile.selectedItemCount) selected"
@@ -261,7 +261,7 @@ struct ProfileWidgetEntryView: View {
       }
       if !compact {
         Spacer(minLength: 0)
-        Text("foqos").font(.system(size: 11, weight: .bold, design: .rounded))
+        Text("slab").font(.system(size: 11, weight: .bold, design: .rounded))
           .foregroundStyle(.tertiary)
       }
     }

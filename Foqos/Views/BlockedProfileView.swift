@@ -27,7 +27,6 @@ struct BlockedProfileView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
 
-  @EnvironmentObject private var nfcWriter: NFCWriter
   @EnvironmentObject private var strategyManager: StrategyManager
 
   // If profile is nil, we're creating a new profile
@@ -57,10 +56,6 @@ struct BlockedProfileView: View {
 
   // Alert management
   @State private var alertIdentifier: AlertIdentifier?
-
-  // NFC write URL storage for overwrite warning
-  @State private var pendingNFCWriteURL: String?
-  @State private var showingStrictNFCWriteWarning = false
 
   // Alert for cloning
   @State private var showingClonePrompt = false
@@ -211,12 +206,6 @@ struct BlockedProfileView: View {
                 Divider()
 
                 Button {
-                  writeProfile()
-                } label: {
-                  Label("Write to NFC Tag", systemImage: "tag")
-                }
-
-                Button {
                   showingGeneratedQRCode = true
                 } label: {
                   Label("Generate QR code", systemImage: "qrcode")
@@ -328,20 +317,6 @@ struct BlockedProfileView: View {
           ProfileInsightsView(profile: validProfile)
         }
       }
-      .sheet(isPresented: $showingStrictNFCWriteWarning) {
-        StrictNFCWriteWarningView(
-          profileName: profile?.name ?? "this profile",
-          onCancel: {
-            pendingNFCWriteURL = nil
-            showingStrictNFCWriteWarning = false
-          },
-          onContinue: {
-            continuePendingNFCWrite()
-          }
-        )
-        .presentationDetents([.height(520), .large])
-        .presentationDragIndicator(.visible)
-      }
       .background(
         TextFieldAlert(
           isPresented: $showingClonePrompt,
@@ -428,37 +403,6 @@ struct BlockedProfileView: View {
 
   private func showError(message: String) {
     alertIdentifier = AlertIdentifier(id: .error, errorMessage: message)
-  }
-
-  private func writeProfile() {
-    if let profileToWrite = profile {
-      let url = BlockedProfiles.getProfileDeepLink(profileToWrite)
-
-      if shouldWarnBeforeNFCWrite(for: profileToWrite) {
-        pendingNFCWriteURL = url
-        showingStrictNFCWriteWarning = true
-      } else {
-        nfcWriter.writeURL(url)
-      }
-    }
-  }
-
-  private func shouldWarnBeforeNFCWrite(for profile: BlockedProfiles) -> Bool {
-    return profile.hasPhysicalUnblockItem(ofType: .nfc)
-  }
-
-  private func continuePendingNFCWrite() {
-    guard let url = pendingNFCWriteURL else {
-      showingStrictNFCWriteWarning = false
-      return
-    }
-
-    pendingNFCWriteURL = nil
-    showingStrictNFCWriteWarning = false
-
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-      nfcWriter.writeURL(url)
-    }
   }
 
   private func saveProfile() {

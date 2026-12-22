@@ -11,7 +11,7 @@ import OSLog
 import UserNotifications
 
 private let log = Logger(
-  subsystem: "com.foqos.monitor",
+  subsystem: "com.davidcerrone.slab.monitor",
   category: "DeviceActivity"
 )
 
@@ -111,6 +111,10 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
     super.intervalDidStart(for: activity)
 
     log.info("intervalDidStart for activity: \(activity.rawValue)")
+    if activity == NightController.activityName {
+      NightController.hoursDidStart()
+      return
+    }
     TimerActivityUtil.startTimerActivity(for: activity)
   }
 
@@ -118,6 +122,10 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
     super.intervalDidEnd(for: activity)
 
     log.info("intervalDidEnd for activity: \(activity.rawValue)")
+    if activity == NightController.activityName {
+      NightController.hoursDidEnd()
+      return
+    }
     TimerActivityUtil.stopTimerActivity(for: activity)
   }
 }

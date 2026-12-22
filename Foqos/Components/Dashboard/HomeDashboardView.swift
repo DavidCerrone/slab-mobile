@@ -7,7 +7,6 @@ struct HomeDashboardView: View {
   let profiles: [BlockedProfiles]
   let sessions: [BlockedProfileSession]
   let alerts: [HomeAlert]
-  let onSupportTapped: () -> Void
   let onSettingsTapped: () -> Void
   let onAlertTapped: (HomeAlert) -> Void
   let onGuidedCreationTapped: () -> Void
@@ -42,13 +41,14 @@ struct HomeDashboardView: View {
     ScrollView(showsIndicators: false) {
       VStack(alignment: .leading, spacing: 30) {
         HomeHeaderView(
-          onSupportTapped: onSupportTapped,
           onSettingsTapped: onSettingsTapped,
-          showsSupportTitle: !showsProfileInsights,
           titleFont: showsProfileInsights ? .title2 : .largeTitle
         )
 
         HomeAlertsView(alerts: alerts, onAlertTapped: onAlertTapped)
+          .padding(.horizontal, 16)
+
+        HomeSlabSection()
           .padding(.horizontal, 16)
 
         if profiles.isEmpty {
@@ -169,7 +169,6 @@ private struct HomeDashboardPreview: View {
       profiles: hasProfiles ? [profile] : [],
       sessions: hasProfiles ? [session] : [],
       alerts: [],
-      onSupportTapped: {},
       onSettingsTapped: {},
       onAlertTapped: { _ in },
       onGuidedCreationTapped: {},

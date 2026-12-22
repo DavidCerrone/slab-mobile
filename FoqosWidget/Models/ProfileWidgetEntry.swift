@@ -83,12 +83,12 @@ struct ProfileWidgetEntry: TimelineEntry {
   }
 
   var destination: URL {
-    if isSessionActive || hasOtherActiveProfile { return URL(string: "https://foqos.app")! }
-    return deepLinkURL ?? URL(string: "foqos://")!
+    if isSessionActive || hasOtherActiveProfile { return URL(string: "slab://app")! }
+    return deepLinkURL ?? URL(string: "slab://app")!
   }
 
   var statusLabel: String {
-    if isDataUnavailable { return "Open Foqos to refresh" }
+    if isDataUnavailable { return "Open Slab to refresh" }
     if isPauseActive { return "Paused" }
     if isBreakActive { return "On a break" }
     if isSessionActive { return "Focusing" }

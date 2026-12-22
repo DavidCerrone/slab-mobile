@@ -16,6 +16,10 @@ class NFCScannerUtil: NSObject {
   private var urlToWrite: String?
 
   func scan(profileName: String) {
+    scan(prompt: "Hold your iPhone near an NFC tag to trigger " + profileName)
+  }
+
+  func scan(prompt: String) {
     guard NFCReaderSession.readingAvailable else {
       self.onError?("NFC scanning not available on this device")
       return
@@ -26,7 +30,7 @@ class NFCScannerUtil: NSObject {
       delegate: self,
       queue: nil
     )
-    nfcSession?.alertMessage = "Hold your iPhone near an NFC tag to trigger " + profileName
+    nfcSession?.alertMessage = prompt
     nfcSession?.begin()
   }
 
@@ -59,6 +63,8 @@ extension NFCScannerUtil: NFCTagReaderSessionDelegate {
   }
 
   func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
+    // Also reported after a successful scan closes its own session.
+    if (error as? NFCReaderError)?.code == .readerSessionInvalidationErrorUserCanceled { return }
     DispatchQueue.main.async {
       self.onError?(error.localizedDescription)
     }
@@ -91,7 +97,10 @@ extension NFCScannerUtil: NFCTagReaderSessionDelegate {
       (payload: NFCNDEFPayload) -> URLComponents? in
       if let url = payload.wellKnownTypeURIPayload() {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        if components?.host == "foqos.app" && components?.scheme == "https" {
+        if let tapID = SlabTapID(url: url) {
+          return URLComponents(string: tapID.urlString)
+        }
+        if components?.host == "app" && components?.scheme == "slab" {
           return components
         }
       }

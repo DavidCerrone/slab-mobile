@@ -12,14 +12,14 @@ struct StopProfileIntent: AppIntent {
 
   @Parameter(title: "Profile") var profile: BlockedProfileEntity
 
-  static var title: LocalizedStringResource = "Stop Foqos Profile"
+  static var title: LocalizedStringResource = "Stop Slab Profile"
 
   static var parameterSummary: some ParameterSummary {
     Summary("Stop \(\.$profile)")
   }
 
   static var description = IntentDescription(
-    "Stop a Foqos blocking profile."
+    "Stop a Slab blocking profile."
   )
 
   @MainActor

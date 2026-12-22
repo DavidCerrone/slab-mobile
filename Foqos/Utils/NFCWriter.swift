@@ -20,14 +20,25 @@ class NFCWriter: NSObject, ObservableObject {
 
   private var tagSession: NFCTagReaderSession?
   private var urlToWrite: String?
+  private var onWriteSuccess: (() -> Void)?
+  private var onWriteFailure: ((String) -> Void)?
 
   func resultFromURL(_ url: String) -> NFCResult {
     return NFCResult(id: url, url: url, DateScanned: Date())
   }
 
-  func writeURL(_ url: String) {
+  func writeURL(
+    _ url: String,
+    prompt: String = "Hold your iPhone near an NFC tag to write the profile.",
+    onSuccess: (() -> Void)? = nil,
+    onFailure: ((String) -> Void)? = nil
+  ) {
+    onWriteSuccess = onSuccess
+    onWriteFailure = onFailure
+
     guard NFCReaderSession.readingAvailable else {
       self.errorMessage = "NFC writing not available on this device"
+      onFailure?("NFC writing isn't available on this device.")
       return
     }
 
@@ -45,7 +56,7 @@ class NFCWriter: NSObject, ObservableObject {
       delegate: self,
       queue: nil
     )
-    tagSession?.alertMessage = "Hold your iPhone near an NFC tag to write the profile."
+    tagSession?.alertMessage = prompt
     tagSession?.begin()
 
     isScanning = true
@@ -75,6 +86,9 @@ extension NFCWriter: NFCTagReaderSessionDelegate {
           // Log the actual error for debugging
           print("⚠️ NFC Writer error: \(readerError.code.rawValue) - \(error.localizedDescription)")
           self.errorMessage = error.localizedDescription
+        }
+        if readerError.code != .readerSessionInvalidationErrorUserCanceled {
+          self.onWriteFailure?(self.errorMessage ?? error.localizedDescription)
         }
       }
     }
@@ -191,9 +205,10 @@ extension NFCWriter: NFCTagReaderSessionDelegate {
         session.invalidate(
           errorMessage: "Write failed. Please try again.")
       } else {
-        session.alertMessage = "✓ Successfully wrote profile to tag"
+        session.alertMessage = "✓ Tag written"
         DispatchQueue.main.async {
           self.isScanning = false
+          self.onWriteSuccess?()
         }
         session.invalidate()
       }

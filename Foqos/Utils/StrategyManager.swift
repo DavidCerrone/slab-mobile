@@ -33,11 +33,10 @@ class StrategyManager: ObservableObject {
 
   @Published var errorMessage: String?
 
-  @AppStorage("emergencyUnblocksRemaining") private var emergencyUnblocksRemaining: Int = 3
-  @AppStorage("emergencyUnblocksResetPeriodInWeeks") private
-    var emergencyUnblocksResetPeriodInWeeks: Int = 4
-  @AppStorage("lastEmergencyUnblocksResetDate") private var lastEmergencyUnblocksResetDateTimestamp:
-    Double = 0
+  /// A fixed allowance that never refills by itself.
+  static let emergencyUnblockAllowance = 5
+  @AppStorage("emergencyUnblocksRemaining") private var emergencyUnblocksRemaining =
+    StrategyManager.emergencyUnblockAllowance
 
   private let liveActivityManager = LiveActivityManager.shared
 
@@ -344,7 +343,7 @@ class StrategyManager: ObservableObject {
     try context.save()
     let isNowActive = getActiveSession(context: context)?.blockedProfile.id == profileID
     guard isNowActive == isActive else {
-      throw FoqosControlError.actionFailed("Foqos could not update the profile. Try again.")
+      throw FoqosControlError.actionFailed("Slab could not update the profile. Try again.")
     }
   }
 
@@ -464,83 +463,76 @@ class StrategyManager: ObservableObject {
     return emergencyUnblocksRemaining
   }
 
+  /// Ends every block that's on, Tap and Night, for one unlock.
   func emergencyUnblock(context: ModelContext) {
-    // Do not allow emergency unblocks if there are no remaining
-    if emergencyUnblocksRemaining == 0 {
-      return
+    guard emergencyUnblocksRemaining > 0 else { return }
+
+    let session = getActiveSession(context: context)
+    let nightMonitor = NightZoneMonitor.shared
+    nightMonitor.reload()
+    let isNightBlocking = nightMonitor.state == .blocking
+    guard session != nil || isNightBlocking else { return }
+
+    if let session {
+      // The manual strategy bypasses whatever the profile normally needs to stop.
+      let manualStrategy = getStrategy(id: ManualBlockingStrategy.id, context: context)
+      _ = manualStrategy.stopBlocking(context: context, session: session)
+    }
+    if isNightBlocking {
+      nightMonitor.endNightEarly(reason: "Emergency unlock")
     }
 
-    // Do not allow emergency unblocks if there is no active session
-    guard let activeSession = getActiveSession(context: context) else {
-      return
-    }
-
-    // Stop the active session using the manual strategy, by passes any other strategy in view
-    let manualStrategy = getStrategy(id: ManualBlockingStrategy.id, context: context)
-    _ = manualStrategy.stopBlocking(
-      context: context,
-      session: activeSession
-    )
-
-    // Do end sections for the profile
-    self.liveActivityManager.endSessionActivity()
-    self.scheduleReminder(profile: activeSession.blockedProfile)
-    self.stopTimer()
-
-    // Decrement the remaining emergency unblocks
     emergencyUnblocksRemaining -= 1
-
-    // Refresh widgets when emergency unblock ends session
     WidgetCenter.shared.reloadTimelines(ofKind: "ProfileControlWidget")
   }
 
-  func resetEmergencyUnblocks() {
-    emergencyUnblocksRemaining = 3
-    lastEmergencyUnblocksResetDateTimestamp = Date().timeIntervalSinceReferenceDate
-  }
-
-  func checkAndResetEmergencyUnblocks() {
-    // Initialize the last reset date if it hasn't been set
-    if lastEmergencyUnblocksResetDateTimestamp == 0 {
-      lastEmergencyUnblocksResetDateTimestamp = Date().timeIntervalSinceReferenceDate
-      return
+  /// Handles a tap of a Slab Tap puck. Returns a message when the tap changed nothing.
+  func togglePuck(_ id: SlabTapID, context: ModelContext) -> String? {
+    guard let puck = SlabPuckStore.shared.puck(with: id) else {
+      return "That puck isn't paired with this iPhone."
     }
 
-    let lastResetDate = Date(
-      timeIntervalSinceReferenceDate: lastEmergencyUnblocksResetDateTimestamp)
-    let weeksInSeconds: TimeInterval = TimeInterval(
-      emergencyUnblocksResetPeriodInWeeks * 7 * 24 * 60 * 60)
-    let elapsedTime = Date().timeIntervalSince(lastResetDate)
-
-    // Check if the reset period has elapsed
-    if elapsedTime >= weeksInSeconds {
-      emergencyUnblocksRemaining = 3
-      lastEmergencyUnblocksResetDateTimestamp = Date().timeIntervalSinceReferenceDate
-    }
-  }
-
-  func getNextResetDate() -> Date? {
-    guard lastEmergencyUnblocksResetDateTimestamp > 0 else {
+    if let session = getActiveSession(context: context) {
+      guard session.blockedProfile.id == puck.profileId else {
+        return "\(session.blockedProfile.name) is on. Tap its own puck to stop it."
+      }
+      // A different puck for the same mode can't stop a session that a puck started.
+      if let startedBy = SlabTapID(urlString: session.tag), startedBy != id {
+        return "Tap the puck that started \(session.blockedProfile.name) to stop it."
+      }
+      let profile = session.blockedProfile
+      if profile.hasPhysicalUnblockItem(ofType: .nfc),
+        !profile.canUnblock(withCode: id.urlString, type: .nfc)
+      {
+        return "\(profile.name) needs one of its chosen unlock tags to stop."
+      }
+      if session.isStopLockedByHardMode(), let unlockTime = session.hardModeUnlockTime {
+        return
+          "You can stop this session at \(unlockTime.formatted(date: .omitted, time: .shortened))."
+      }
+      session.endSession()
+      try? context.save()
+      appBlocker.deactivateRestrictions()
+      handleSessionEnded(profile: profile)
       return nil
     }
 
-    let lastResetDate = Date(
-      timeIntervalSinceReferenceDate: lastEmergencyUnblocksResetDateTimestamp)
-    let calendar = Calendar.current
-    return calendar.date(
-      byAdding: .weekOfYear,
-      value: emergencyUnblocksResetPeriodInWeeks,
-      to: lastResetDate
-    )
-  }
+    let nightMonitor = NightZoneMonitor.shared
+    nightMonitor.reload()
+    if nightMonitor.state == .blocking, nightMonitor.config.allowPuckToEndNight {
+      nightMonitor.endNightEarly(reason: "\(puck.name) tapped")
+      return nil
+    }
 
-  func getResetPeriodInWeeks() -> Int {
-    return emergencyUnblocksResetPeriodInWeeks
-  }
-
-  func setResetPeriodInWeeks(_ weeks: Int) {
-    emergencyUnblocksResetPeriodInWeeks = weeks
-    lastEmergencyUnblocksResetDateTimestamp = Date().timeIntervalSinceReferenceDate
+    guard let profile = try? BlockedProfiles.findProfile(byID: puck.profileId, in: context) else {
+      return "The mode for \(puck.name) was deleted. Choose another in Slab Tap."
+    }
+    appBlocker.activateRestrictions(for: BlockedProfiles.getSnapshot(for: profile))
+    let session = BlockedProfileSession.createSession(
+      in: context, withTag: id.urlString, withProfile: profile)
+    try? context.save()
+    handleSessionStarted(session: session)
+    return nil
   }
 
   static func getStrategyFromId(id: String) -> BlockingStrategy {

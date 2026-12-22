@@ -5,14 +5,14 @@
 	<key>destination</key>
 	<string>export</string>
 	<key>distributionBundleIdentifier</key>
-	<string>dev.ambitionsoftware.foqos.mac</string>
+	<string>com.davidcerrone.slab.mac</string>
 	<key>method</key>
 	<string>developer-id</string>
 	<key>provisioningProfiles</key>
 	<dict>
-		<key>dev.ambitionsoftware.foqos.mac</key>
+		<key>com.davidcerrone.slab.mac</key>
 		<string>Foqos Mac Developer ID</string>
-		<key>dev.ambitionsoftware.foqos.mac.filter</key>
+		<key>com.davidcerrone.slab.mac.filter</key>
 		<string>Foqos Filter Developer ID</string>
 	</dict>
 	<key>signingCertificate</key>

@@ -10,9 +10,9 @@ struct CheckSessionActiveIntent: AppIntent {
     return modelContainer.mainContext
   }
 
-  static var title: LocalizedStringResource = "Check if Foqos Session is Active"
+  static var title: LocalizedStringResource = "Check if Slab Session is Active"
   static var description = IntentDescription(
-    "Check if any Foqos blocking session is currently active and return true or false. Useful for automation and shortcuts."
+    "Check if any Slab blocking session is currently active and return true or false. Useful for automation and shortcuts."
   )
 
   static var openAppWhenRun: Bool = false
@@ -29,8 +29,8 @@ struct CheckSessionActiveIntent: AppIntent {
 
     let dialogMessage =
       isActive
-      ? "A Foqos session is currently active."
-      : "No Foqos session is active."
+      ? "A Slab session is currently active."
+      : "No Slab session is active."
 
     return .result(
       value: isActive,
